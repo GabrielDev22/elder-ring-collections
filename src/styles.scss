@@ -1,1 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
+/* Códice Sinluz: global design system. Fonts come from @fontsource (see angular.json). */
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/ui';
+@use 'styles/art';
+@use 'styles/motion';

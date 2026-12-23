@@ -1,0 +1,87 @@
+@let data = result();
+
+<section class="container search">
+  <nav class="crumbs" aria-label="Ruta de navegación">
+    <a routerLink="/">Inicio</a>
+    <er-icon name="chevron-right" />
+    <span aria-current="page">Buscar</span>
+  </nav>
+
+  <header class="search__head">
+    <p class="eyebrow">Todo el compendio</p>
+    <h1>Buscar en el códice</h1>
+    <form class="search__form" role="search" action="/buscar" method="get" (submit)="onSubmit($event)">
+      <label class="field search__field">
+        <er-icon name="search" />
+        <span class="sr-only">Nombre a buscar</span>
+        <input
+          name="q"
+          type="search"
+          autocomplete="off"
+          maxlength="60"
+          placeholder="Nombre de un jefe, arma, hechizo, lugar…"
+          [value]="q() ?? ''"
+        />
+      </label>
+      <button type="submit" class="btn btn--solid">Buscar</button>
+    </form>
+  </header>
+
+  @if (page().status === 'error') {
+    <er-empty-state
+      icon="eye"
+      heading="El códice no responde"
+      text="No pudimos completar la búsqueda ahora mismo. Vuelve a intentarlo en unos instantes."
+    />
+  } @else if (!data || data.query.length < 2) {
+    <er-empty-state
+      icon="search"
+      heading="¿Qué buscas, Sinluz?"
+      text="Escribe al menos dos letras del nombre: se buscará en las quince secciones a la vez."
+    />
+  } @else if (!data.hits.length) {
+    <er-empty-state
+      icon="eye"
+      [heading]="'Nada responde a «' + data.query + '»'"
+      text="Ninguna entrada coincide. Prueba con otra palabra o con parte del nombre en inglés."
+    />
+  } @else {
+    <p class="search__summary" aria-live="polite">
+      <strong>{{ data.total }}</strong> {{ data.total === 1 ? 'entrada coincide' : 'entradas coinciden' }} con
+      «{{ data.query }}»
+      @if (data.total > data.hits.length) {
+        <span class="muted">· mostrando las {{ data.hits.length }} más cercanas</span>
+      }
+    </p>
+
+    @for (group of groups(); track group.meta.slug) {
+      <section class="group" [style.--accent]="group.meta.accent">
+        <h2 class="group__title">
+          <er-icon [name]="group.meta.icon" /> {{ group.meta.label }} <small>{{ group.hits.length }}</small>
+        </h2>
+        <ul class="group__grid">
+          @for (hit of group.hits; track hit.id; let i = $index) {
+            @let to = link(hit);
+            <li [style.--i]="i % 10">
+              <a class="hit" [routerLink]="to.commands" [queryParams]="to.queryParams">
+                <er-artwork
+                  class="hit__art"
+                  [src]="hit.image"
+                  [alt]="hit.name"
+                  [icon]="group.meta.icon"
+                  [kind]="group.meta.art"
+                />
+                <span class="hit__text">
+                  <span class="hit__name">{{ hit.name }}</span>
+                  @if (hit.caption) {
+                    <span class="hit__caption">{{ hit.caption }}</span>
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

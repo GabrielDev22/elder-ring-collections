@@ -1,0 +1,112 @@
+<section class="hero">
+  <div class="hero__halo" aria-hidden="true"></div>
+  <er-sigil class="hero__sigil" [animated]="true" />
+
+  <p class="eyebrow hero__eyebrow">Compendio de las Tierras Intermedias</p>
+  <h1 class="hero__title gilded" [attr.aria-label]="title">
+    @for (letter of letters; track $index) {
+      <span aria-hidden="true" [class.is-space]="letter === ' '" [style.--d]="$index">{{ letter }}</span>
+    }
+  </h1>
+  <p class="hero__lead lead">
+    Jefes, armas, hechizos y ruinas de un mundo que se apaga, reunidos en un solo grimorio. Busca,
+    compara y desciende tanto como te atrevas.
+  </p>
+
+  <button type="button" class="hero__search" (click)="palette.open()">
+    <er-icon name="search" />
+    <span>¿Qué buscas, Sinluz?</span>
+    <kbd>/</kbd>
+  </button>
+
+  @if (stats().length) {
+    <dl class="hero__stats">
+      @for (stat of stats(); track stat.label) {
+        <div class="stat">
+          <dt>{{ stat.label }}</dt>
+          <dd>
+            <span class="count" [style.--n]="stat.value" aria-hidden="true"></span>
+            <span class="sr-only">{{ stat.value }}</span>
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+
+  <a class="hero__scroll" routerLink="/" fragment="secciones" aria-label="Ir a las secciones">
+    <er-icon name="chevron-down" />
+  </a>
+</section>
+
+@if (page().status === 'error') {
+  <er-empty-state
+    icon="eye"
+    heading="El códice no responde"
+    text="No pudimos consultar el compendio en este momento. Vuelve a intentarlo en unos instantes."
+  />
+}
+
+<section id="secciones" class="realms container">
+  <header class="section-head">
+    <p class="eyebrow">Las secciones</p>
+    <h2>Elige por dónde descender</h2>
+    <div class="ornament"><span></span></div>
+  </header>
+
+  @for (realm of realms; track realm.id) {
+    <div class="realm">
+      <div class="realm__head">
+        <h3>{{ realm.label }}</h3>
+        <p>{{ realm.motto }}</p>
+      </div>
+      <div class="realm__tiles">
+        @for (category of byRealm[realm.id]; track category.slug; let i = $index) {
+          <a class="tile" [routerLink]="['/', category.slug]" [style.--accent]="category.accent" [style.--i]="i">
+            <span class="tile__icon"><er-icon [name]="category.icon" /></span>
+            <span class="tile__text">
+              <span class="tile__label">{{ category.label }}</span>
+              <span class="tile__tagline">{{ category.tagline }}</span>
+            </span>
+            <span class="tile__count">{{ counts().get(category.slug) ?? '' }}</span>
+            <er-icon class="tile__arrow" name="arrow-right" />
+          </a>
+        }
+      </div>
+    </div>
+  }
+</section>
+
+@if (overview()?.featured; as boss) {
+  <section class="featured container" aria-labelledby="destacado">
+    <div class="featured__frame">
+      <er-artwork class="featured__art" [src]="boss.image" [alt]="boss.name" icon="skull" kind="scene" />
+    </div>
+    <div class="featured__text">
+      <p class="eyebrow eyebrow--left">El jefe que aguarda hoy</p>
+      <h2 id="destacado" class="featured__name">{{ boss.name }}</h2>
+      @if (boss.subtitle) {
+        <p class="featured__where"><er-icon name="pin" /> {{ boss.subtitle }}</p>
+      }
+      @if (boss.description) {
+        <p class="featured__desc">{{ boss.description }}</p>
+      }
+      <a class="btn btn--solid" [routerLink]="['/', boss.category, boss.id]" (click)="morphFeatured()">
+        Enfrentarlo <er-icon name="arrow-right" />
+      </a>
+    </div>
+  </section>
+}
+
+@if (overview()?.lore; as lore) {
+  @let to = link(lore.author);
+  <section class="lore container" aria-label="Palabras de las Tierras Intermedias">
+    <er-icon name="quote" class="lore__mark" />
+    <blockquote class="lore__quote">{{ lore.quote }}</blockquote>
+    <p class="lore__author">
+      <a [routerLink]="to.commands" [queryParams]="to.queryParams">{{ lore.author.name }}</a>
+      @if (lore.role) {
+        <span>{{ lore.role }}</span>
+      }
+    </p>
+  </section>
+}

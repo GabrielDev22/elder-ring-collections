@@ -1,0 +1,139 @@
+:host {
+  display: block;
+}
+
+.search {
+  padding-top: clamp(1.25rem, 3vw, 2rem);
+}
+
+.search__head {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  margin: clamp(1.5rem, 4vw, 2.5rem) 0 clamp(2rem, 4vw, 3rem);
+  text-align: center;
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+  }
+}
+
+.search__form {
+  display: flex;
+  gap: 0.6rem;
+  width: min(40rem, 100%);
+  margin-top: 0.5rem;
+}
+
+.search__field {
+  flex: 1;
+}
+
+.search__summary {
+  margin-bottom: 1.5rem;
+  font-size: 1.15rem;
+  color: var(--text-2);
+
+  strong {
+    font-family: var(--font-display);
+    color: var(--gold-1);
+  }
+}
+
+.group {
+  margin-bottom: 2.25rem;
+}
+
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+
+  small {
+    font-size: 0.75rem;
+    color: var(--text-4);
+  }
+}
+
+.group__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.7rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    animation: rise 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+}
+
+.hit {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 100%;
+  padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: linear-gradient(135deg, rgba(36, 30, 24, 0.6), rgba(10, 8, 7, 0.85));
+  transition:
+    border-color 0.25s ease,
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px -14px var(--accent);
+
+    .hit__name {
+      color: var(--gold-1);
+    }
+  }
+}
+
+.hit__art {
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: var(--radius-s);
+  font-size: 0.6rem;
+}
+
+.hit__text {
+  display: grid;
+  min-width: 0;
+}
+
+.hit__name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-1);
+  transition: color 0.25s ease;
+}
+
+.hit__caption {
+  font-size: 0.98rem;
+  font-style: italic;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .search__form {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,75 @@
+/* Artwork frames (er-artwork) */
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--bg-3), var(--bg-1));
+
+  img {
+    width: 100%;
+    height: 100%;
+    transition:
+      transform 0.8s var(--ease-out),
+      filter 0.6s ease;
+  }
+
+  &--scene img,
+  &--portrait img {
+    object-fit: cover;
+  }
+
+  &--portrait img {
+    object-position: 50% 18%;
+  }
+
+  &--scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, transparent 45%, rgba(5, 4, 4, 0.78)),
+      radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(5, 4, 4, 0.55));
+  }
+
+  &--relic img {
+    object-fit: contain;
+    padding: 13%;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.75))
+      drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 28%, transparent));
+  }
+
+  /* Faint rune circle behind relics */
+  &--relic::before {
+    content: '';
+    position: absolute;
+    inset: 14%;
+    z-index: -1;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow:
+      inset 0 0 40px color-mix(in srgb, var(--accent) 10%, transparent),
+      0 0 0 10px color-mix(in srgb, var(--accent) 3%, transparent);
+  }
+}
+
+.art__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: clamp(2.5rem, 30%, 5rem);
+  color: color-mix(in srgb, var(--accent) 60%, var(--text-3));
+  opacity: 0.55;
+  --icon-stroke: 1.1;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.012) 0 10px,
+    transparent 10px 20px
+  );
+}

@@ -1,0 +1,216 @@
+@let entry = detail();
+@let category = meta();
+
+@if (entry && category) {
+  <article class="detail" [style.--accent]="category.accent">
+    <div class="detail__aura" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="topline">
+        <nav class="crumbs" aria-label="Ruta de navegación">
+          <a routerLink="/">Inicio</a>
+          <er-icon name="chevron-right" />
+          <a [routerLink]="['/', category.slug]">{{ category.label }}</a>
+          <er-icon name="chevron-right" />
+          <span aria-current="page">{{ entry.name }}</span>
+        </nav>
+
+        <div class="pager" aria-label="Navegar entre entradas">
+          @if (entry.prev; as prev) {
+            <a
+              class="pager__btn"
+              [routerLink]="['/', prev.category, prev.id]"
+              [attr.aria-label]="'Anterior: ' + prev.name"
+              [title]="prev.name"
+              (click)="morphHero()"
+            >
+              <er-icon name="chevron-left" />
+            </a>
+          } @else {
+            <span class="pager__btn is-disabled" aria-hidden="true"><er-icon name="chevron-left" /></span>
+          }
+          <span class="pager__pos">{{ entry.position }} <small>/ {{ entry.total }}</small></span>
+          @if (entry.next; as next) {
+            <a
+              class="pager__btn"
+              [routerLink]="['/', next.category, next.id]"
+              [attr.aria-label]="'Siguiente: ' + next.name"
+              [title]="next.name"
+              (click)="morphHero()"
+            >
+              <er-icon name="chevron-right" />
+            </a>
+          } @else {
+            <span class="pager__btn is-disabled" aria-hidden="true"><er-icon name="chevron-right" /></span>
+          }
+        </div>
+      </div>
+
+      <section class="hero" [class.hero--scene]="category.art !== 'relic'">
+        <div class="hero__frame">
+          <span class="hero__corner hero__corner--tl" aria-hidden="true"></span>
+          <span class="hero__corner hero__corner--br" aria-hidden="true"></span>
+          <er-artwork
+            class="hero__art"
+            data-morph-target
+            [src]="entry.image"
+            [alt]="entry.name"
+            [icon]="category.icon"
+            [kind]="category.art"
+            [eager]="true"
+            [priority]="true"
+          />
+        </div>
+
+        <div class="hero__info">
+          <p class="eyebrow eyebrow--left hero__eyebrow">
+            {{ category.singular }}
+            @if (entry.group) {
+              · {{ entry.group }}
+            }
+          </p>
+          <h1 class="hero__name">{{ entry.name }}</h1>
+
+          @if (entry.facts.length) {
+            <dl class="facts">
+              @for (fact of entry.facts; track fact.label) {
+                <div class="fact">
+                  <dt>{{ fact.label }}</dt>
+                  <dd>
+                    @if (fact.link; as target) {
+                      @let to = link(target);
+                      <a [routerLink]="to.commands" [queryParams]="to.queryParams">
+                        {{ fact.value }} <er-icon name="arrow-right" />
+                      </a>
+                    } @else {
+                      {{ fact.value }}
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+          }
+
+          @if (entry.description) {
+            <p class="hero__desc">{{ entry.description }}</p>
+          } @else {
+            <p class="hero__desc is-empty">Los textos guardan silencio sobre esta entrada.</p>
+          }
+        </div>
+      </section>
+
+      @if (entry.stats.length) {
+        <section class="stats" aria-label="Atributos">
+          @for (block of entry.stats; track block.title) {
+            @if (block.style === 'radar') {
+              <er-radar-chart class="stats__wide" [block]="block" [name]="entry.name" />
+            } @else {
+              <er-stat-block [block]="block" />
+            }
+          }
+        </section>
+      }
+
+      @if (entry.lists.length) {
+        <section class="lists">
+          @for (list of entry.lists; track list.title) {
+            <div class="panel refs">
+              <h2 class="refs__title">
+                <er-icon [name]="list.icon" /> {{ list.title }} <small>{{ list.items.length }}</small>
+              </h2>
+              <ul class="refs__items">
+                @for (item of list.items; track $index) {
+                  <li>
+                    @if (item.link; as target) {
+                      @let to = link(target);
+                      @let targetMeta = metaOf(target.category);
+                      <a
+                        class="ref"
+                        [routerLink]="to.commands"
+                        [queryParams]="to.queryParams"
+                        [style.--accent]="targetMeta?.accent"
+                        (click)="morphFrom($event)"
+                      >
+                        <er-artwork
+                          class="ref__art"
+                          [src]="target.image"
+                          [alt]="''"
+                          [icon]="targetMeta?.icon ?? 'rune'"
+                          [kind]="targetMeta?.art ?? 'relic'"
+                        />
+                        <span class="ref__text">
+                          <span class="ref__name">{{ item.label }}</span>
+                          <span class="ref__kind">{{ targetMeta?.singular }}</span>
+                        </span>
+                      </a>
+                    } @else {
+                      <span class="ref ref--plain">
+                        <span class="ref__glyph"><er-icon name="rune" /></span>
+                        <span class="ref__name">{{ item.label }}</span>
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      }
+
+      @if (entry.related; as related) {
+        <section class="related" aria-labelledby="relacionados">
+          <div class="related__head">
+            <h2 id="relacionados">{{ related.title }}</h2>
+            <div class="related__nav">
+              <button type="button" class="btn btn--icon" aria-label="Desplazar a la izquierda" (click)="scrollRelated(-1)">
+                <er-icon name="chevron-left" />
+              </button>
+              <button type="button" class="btn btn--icon" aria-label="Desplazar a la derecha" (click)="scrollRelated(1)">
+                <er-icon name="chevron-right" />
+              </button>
+            </div>
+          </div>
+          <div #track class="related__track">
+            @for (ref of related.items; track ref.id) {
+              @let to = link(ref);
+              @let refMeta = metaOf(ref.category);
+              <a class="mini" [routerLink]="to.commands" [queryParams]="to.queryParams" (click)="morphFrom($event)">
+                <er-artwork
+                  class="mini__art"
+                  [src]="ref.image"
+                  [alt]="ref.name"
+                  [icon]="refMeta?.icon ?? 'rune'"
+                  [kind]="refMeta?.art ?? 'relic'"
+                />
+                <span class="mini__name">{{ ref.name }}</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      <p class="hint"><kbd>←</kbd> <kbd>→</kbd> para recorrer {{ category.label.toLowerCase() }}</p>
+    </div>
+  </article>
+} @else if (page().status === 'error') {
+  <er-empty-state
+    [level]="1"
+    icon="eye"
+    heading="El códice no responde"
+    text="No pudimos consultar esta entrada ahora mismo. Vuelve a intentarlo en unos instantes."
+  >
+    <a class="btn" routerLink="/">Volver al inicio</a>
+  </er-empty-state>
+} @else {
+  <er-empty-state
+    [level]="1"
+    [icon]="category?.icon ?? 'map'"
+    heading="Esta entrada se perdió en la niebla"
+    text="No encontramos lo que buscas en el códice. Quizá esté bajo otro nombre."
+  >
+    @if (category) {
+      <a class="btn" [routerLink]="['/', category.slug]">Ver {{ category.label.toLowerCase() }}</a>
+    }
+    <a class="btn btn--quiet" routerLink="/">Volver al inicio</a>
+  </er-empty-state>
+}

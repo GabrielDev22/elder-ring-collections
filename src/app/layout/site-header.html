@@ -1,0 +1,66 @@
+<header class="hdr">
+  <div class="hdr__inner container">
+    <a routerLink="/" class="brand" aria-label="Códice Sinluz, ir al inicio">
+      <er-sigil class="brand__sigil" />
+      <span class="brand__name">Códice <em>Sinluz</em></span>
+    </a>
+
+    <nav class="hdr__nav" aria-label="Principal">
+      <button
+        type="button"
+        class="hdr__link hdr__menu"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="compendio"
+        (click)="toggleMenu()"
+      >
+        <er-icon name="grid" />
+        Compendio
+        <er-icon name="chevron-down" class="hdr__caret" />
+      </button>
+      @for (link of quickLinks; track link.slug) {
+        <a
+          class="hdr__link hdr__quick"
+          [routerLink]="['/', link.slug]"
+          routerLinkActive="is-active"
+          [style.--accent]="link.accent"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="hdr__search" (click)="palette.open()">
+      <er-icon name="search" />
+      <span class="hdr__search-text">Buscar en el códice</span>
+      <span class="hdr__keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+    </button>
+  </div>
+
+  @if (menuOpen()) {
+    <div class="mega" id="compendio" animate.enter="mega--in" animate.leave="mega--out">
+      <div class="mega__grid container">
+        @for (realm of realms; track realm.id) {
+          <section class="mega__col">
+            <h2 class="mega__title">{{ realm.label }}</h2>
+            <p class="mega__motto">{{ realm.motto }}</p>
+            <ul class="mega__list">
+              @for (category of byRealm[realm.id]; track category.slug) {
+                <li>
+                  <a
+                    class="mega__link"
+                    [routerLink]="['/', category.slug]"
+                    [style.--accent]="category.accent"
+                    (click)="closeMenu()"
+                  >
+                    <span class="mega__icon"><er-icon [name]="category.icon" /></span>
+                    {{ category.label }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
+  }
+</header>

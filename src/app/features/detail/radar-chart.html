@@ -1,0 +1,73 @@
+@let data = block();
+@let other = compared();
+
+<div class="radar__head">
+  <h2 class="radar__title">{{ data.title }}</h2>
+  @if (data.compare?.length) {
+    <label class="select">
+      <span class="sr-only">Comparar con otra clase</span>
+      <select (change)="onCompare($event)">
+        <option value="" [selected]="!compareId()">Comparar con…</option>
+        @for (series of data.compare; track series.id) {
+          <option [value]="series.id" [selected]="series.id === compareId()">{{ series.name }}</option>
+        }
+      </select>
+      <er-icon name="chevron-down" />
+    </label>
+  }
+</div>
+
+<div class="radar__body">
+  <svg
+    class="radar"
+    [attr.viewBox]="'0 0 ' + size + ' ' + size"
+    role="img"
+    [attr.aria-label]="'Atributos iniciales de ' + name()"
+  >
+    @for (ring of rings(); track $index) {
+      <path class="radar__ring" [attr.d]="ring" />
+    }
+    @for (axis of axes(); track axis.key) {
+      <line class="radar__axis" [attr.x1]="center" [attr.y1]="center" [attr.x2]="axis.x" [attr.y2]="axis.y" />
+    }
+    @if (comparePath(); as compare) {
+      <path class="radar__shape radar__shape--compare" [attr.d]="compare" [style.d]="css(compare)" />
+    }
+    <path class="radar__shape radar__shape--main" [attr.d]="mainPath()" [style.d]="css(mainPath())" />
+    @for (axis of axes(); track axis.key) {
+      <circle class="radar__dot" [attr.cx]="axis.vx" [attr.cy]="axis.vy" r="3.5" />
+      <text class="radar__label" [attr.x]="axis.lx" [attr.y]="axis.ly" [attr.text-anchor]="axis.anchor">
+        {{ axis.label }}
+      </text>
+    }
+  </svg>
+
+  <table class="radar__table">
+    <thead>
+      <tr>
+        <th scope="col">Atributo</th>
+        <th scope="col" class="is-main">{{ name() }}</th>
+        @if (other) {
+          <th scope="col" class="is-other">{{ other.name }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (stat of data.stats; track stat.key; let i = $index) {
+        <tr>
+          <th scope="row">{{ stat.label }}</th>
+          <td class="is-main">{{ stat.value }}</td>
+          @if (other) {
+            <td
+              class="is-other"
+              [class.is-up]="other.values[i] > (stat.value ?? 0)"
+              [class.is-down]="other.values[i] < (stat.value ?? 0)"
+            >
+              {{ other.values[i] }}
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

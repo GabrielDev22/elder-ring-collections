@@ -1,0 +1,106 @@
+<dialog
+  #dialog
+  class="pal"
+  aria-label="Buscar en el códice"
+  (close)="onClosed()"
+  (click)="onDialogClick($event)"
+>
+  <div class="pal__box panel">
+    <div class="pal__head">
+      <label class="field pal__field">
+        <er-icon name="search" />
+        <span class="sr-only">Buscar</span>
+        <input
+          #input
+          type="search"
+          placeholder="Un jefe, un arma, un lugar…"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="60"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="pal-results"
+          [attr.aria-expanded]="state() === 'results'"
+          [attr.aria-activedescendant]="activeId()"
+          [value]="query()"
+          (input)="onInput($event)"
+          (keydown)="onKeydown($event)"
+        />
+      </label>
+      <button type="button" class="btn btn--icon btn--quiet" aria-label="Cerrar búsqueda" (click)="palette.close()">
+        <er-icon name="close" />
+      </button>
+    </div>
+
+    <div class="pal__body" aria-live="polite">
+      @switch (state()) {
+        @case ('idle') {
+          <p class="pal__hint">Prueba con</p>
+          <div class="pal__chips">
+            @for (text of suggestions; track text) {
+              <button type="button" class="chip" (click)="useSuggestion(text)">{{ text }}</button>
+            }
+          </div>
+          <p class="pal__hint">O abre una sección</p>
+          <div class="pal__chips">
+            @for (category of shortcuts; track category.slug) {
+              <button
+                type="button"
+                class="chip"
+                [style.--accent]="category.accent"
+                (click)="openCategory(category.slug)"
+              >
+                <er-icon [name]="category.icon" />{{ category.label }}
+              </button>
+            }
+          </div>
+        }
+        @case ('loading') {
+          <p class="pal__status"><span class="pal__spinner"></span>Consultando el códice…</p>
+        }
+        @case ('empty') {
+          <p class="pal__status">Ninguna entrada responde a «{{ query() }}» entre la niebla.</p>
+        }
+        @case ('error') {
+          <p class="pal__status">El códice no responde ahora mismo. Inténtalo de nuevo en un momento.</p>
+        }
+        @case ('results') {
+          <ul id="pal-results" class="pal__list" role="listbox" aria-label="Resultados">
+            @for (hit of hits(); track hit.category + hit.id; let i = $index) {
+              @let category = meta(hit.category);
+              <li
+                role="option"
+                class="pal__item"
+                [id]="'pal-opt-' + i"
+                [attr.aria-selected]="i === active()"
+                [style.--accent]="category?.accent"
+                (mouseenter)="active.set(i)"
+                (click)="openHit(hit)"
+              >
+                <er-artwork class="pal__thumb" [src]="hit.image" [icon]="category?.icon ?? 'rune'" [kind]="category?.art ?? 'relic'" />
+                <span class="pal__text">
+                  <span class="pal__name">{{ hit.name }}</span>
+                  @if (hit.caption) {
+                    <span class="pal__caption">{{ hit.caption }}</span>
+                  }
+                </span>
+                <span class="badge">{{ category?.singular }}</span>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+
+    <div class="pal__foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
+      <span><kbd>↵</kbd> abrir</span>
+      <span><kbd>Esc</kbd> cerrar</span>
+      @if (state() === 'results') {
+        <button type="button" class="pal__all" (click)="seeAll()">
+          Ver los {{ total() }} resultados <er-icon name="arrow-right" />
+        </button>
+      }
+    </div>
+  </div>
+</dialog>

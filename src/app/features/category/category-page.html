@@ -1,0 +1,139 @@
+@let category = meta();
+@let data = list();
+
+@if (category && data) {
+  <section class="banner" [style.--accent]="category.accent">
+    <div class="banner__glow" aria-hidden="true"></div>
+    <div class="container banner__inner">
+      <nav class="crumbs" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <er-icon name="chevron-right" />
+        <span aria-current="page">{{ category.label }}</span>
+      </nav>
+
+      <div class="banner__main">
+        <span class="banner__emblem"><er-icon [name]="category.icon" /></span>
+        <div class="banner__text">
+          <p class="eyebrow eyebrow--left">{{ realm() }}</p>
+          <h1 class="banner__title">{{ category.label }}</h1>
+          <p class="banner__tagline">{{ category.tagline }}</p>
+        </div>
+        <p class="banner__count">
+          <span>{{ data.total }}</span>
+          <small>entradas</small>
+        </p>
+      </div>
+
+      @if (!category.hasDetail) {
+        <p class="banner__hint"><er-icon name="flip" /> Voltea cada carta para leer todo lo que se sabe de ella.</p>
+      }
+    </div>
+  </section>
+
+  <div class="toolbar" [style.--accent]="category.accent">
+    <div class="container toolbar__row">
+      <label class="field toolbar__search">
+        <er-icon name="search" />
+        <span class="sr-only">Filtrar {{ category.label }}</span>
+        <input
+          type="search"
+          autocomplete="off"
+          maxlength="60"
+          [placeholder]="'Filtrar ' + category.label.toLowerCase() + '…'"
+          [value]="query()"
+          (input)="onQuery($event)"
+        />
+        @if (query()) {
+          <button type="button" class="field__clear" aria-label="Borrar filtro" (click)="query.set('')">
+            <er-icon name="close" />
+          </button>
+        }
+      </label>
+
+      <label class="select">
+        <span class="sr-only">Ordenar</span>
+        <select (change)="onSort($event)">
+          @for (option of sortOptions(); track option.value) {
+            <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
+          }
+        </select>
+        <er-icon name="chevron-down" />
+      </label>
+
+      <p class="toolbar__count" aria-live="polite">
+        <strong>{{ filtered().length }}</strong> de {{ data.total }}
+      </p>
+    </div>
+
+    @if (data.groups.length) {
+      <div class="container chips" role="group" [attr.aria-label]="'Filtrar por ' + (data.groupLabel ?? 'grupo')">
+        <button type="button" class="chip" [attr.aria-pressed]="!group()" (click)="toggleGroup(null)">
+          Todo <small>{{ data.total }}</small>
+        </button>
+        @for (item of data.groups; track item.value) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="group() === item.value"
+            (click)="toggleGroup(item.value)"
+          >
+            {{ item.value }} <small>{{ item.count }}</small>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <section class="container results" [style.--accent]="category.accent">
+    <h2 class="sr-only">Entradas</h2>
+    @if (visible().length) {
+      <div class="grid" [class.grid--wide]="category.art === 'scene'">
+        @for (item of visible(); track item.id; let i = $index) {
+          <er-entry-card
+            [attr.data-id]="item.id"
+            [card]="item"
+            [meta]="category"
+            [metricLabel]="data.metricLabel"
+            [metricUnit]="data.metricUnit"
+            [index]="i"
+            [focused]="item.id === foco()"
+          />
+        }
+      </div>
+      @if (remaining() > 0) {
+        <div class="more">
+          <button type="button" class="btn" (click)="showMore()">
+            Mostrar más <span class="more__left">· quedan {{ remaining() }}</span>
+          </button>
+        </div>
+      }
+    } @else {
+      <er-empty-state
+        icon="eye"
+        heading="Nada responde entre la niebla"
+        text="Ninguna entrada coincide con tu búsqueda. Prueba con otras palabras o quita los filtros."
+      >
+        <button type="button" class="btn" (click)="reset()">Quitar filtros</button>
+      </er-empty-state>
+    }
+    <div #sentinel class="sentinel" aria-hidden="true"></div>
+  </section>
+} @else if (page().status === 'error') {
+  <er-empty-state
+    [level]="1"
+    icon="eye"
+    heading="El códice no responde"
+    text="No pudimos consultar esta sección ahora mismo. Vuelve a intentarlo en unos instantes."
+  >
+    <a class="btn" routerLink="/">Volver al inicio</a>
+  </er-empty-state>
+} @else {
+  <er-empty-state
+    [level]="1"
+    icon="map"
+    heading="Esta sección no figura en el códice"
+    text="Puede que el camino se haya perdido en la niebla. Elige una sección desde el inicio."
+  >
+    <a class="btn" routerLink="/">Volver al inicio</a>
+  </er-empty-state>
+}

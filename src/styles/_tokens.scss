@@ -1,0 +1,49 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: soot, umber and old stone */
+  --bg-0: #050404;
+  --bg-1: #0a0807;
+  --bg-2: #120f0c;
+  --bg-3: #1a1612;
+  --bg-4: #241e18;
+
+  /* Gilded lines */
+  --line: rgba(214, 178, 106, 0.14);
+  --line-2: rgba(214, 178, 106, 0.3);
+  --line-3: rgba(234, 199, 124, 0.62);
+
+  /* Grace gold */
+  --gold-1: #f7e8b9;
+  --gold-2: #ddb96f;
+  --gold-3: #a9833f;
+  --gold-4: #5f4822;
+  --gold-glow: rgba(236, 194, 106, 0.32);
+
+  --ember: #ff7a36;
+  --blood: #a3261f;
+
+  /* Text */
+  --text-1: #efe6d2;
+  --text-2: #cdbf9f;
+  --text-3: #958a72;
+  --text-4: #857a66;
+
+  /* Each page/card can override its accent */
+  --accent: var(--gold-2);
+
+  --font-display: 'Cinzel', 'Trajan Pro', 'Times New Roman', serif;
+  --font-body: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
+
+  --header-h: 4.25rem;
+  --container: 1260px;
+  --gutter: clamp(1rem, 4vw, 2.75rem);
+
+  --radius-s: 3px;
+  --radius-m: 6px;
+  --radius-l: 12px;
+
+  --shadow-deep: 0 30px 60px -30px rgba(0, 0, 0, 0.95), 0 12px 24px -12px rgba(0, 0, 0, 0.75);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
